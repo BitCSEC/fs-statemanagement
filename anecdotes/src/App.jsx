@@ -1,39 +1,12 @@
-import { useAnecdotes, useAnecdotesActions } from "./store"
+import AnecdoteForm from './AnecdoteForm'
+import AnecdoteList from './AnecdoteList'
 
 const App = () => {
-    const anecdotes = useAnecdotes()
-
-    const { voteAnecdote, add } = useAnecdotesActions()
-
-    const vote = (id) => {
-        voteAnecdote(id)
-    }
-
-    const addAnecdote = (e) => {
-        e.preventDefault()
-        add(e.target.anecdote.value)
-        e.target.reset()
-    }
-
     return (
         <div>
             <h2>Anecdotes</h2>
-            {anecdotes.map((anecdote) => (
-                <div key={anecdote.id}>
-                    <div>{anecdote.content}</div>
-                    <div>
-                        has {anecdote.votes}
-                        <button onClick={() => vote(anecdote.id)}>vote</button>
-                    </div>
-                </div>
-            ))}
-            <h2>create new</h2>
-            <form onSubmit={addAnecdote}>
-                <div>
-                    <input name="anecdote" data-testid="new" />
-                </div>
-                <button>create</button>
-            </form>
+            <AnecdoteList />
+            <AnecdoteForm />
         </div>
     )
 }
