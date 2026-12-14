@@ -25,7 +25,7 @@ const useAnecdoteStore = create((set) => ({
             state => ({
                 anecdotes: state.anecdotes.map(anecdote =>
                     anecdote.id === id ? { ...anecdote, votes: anecdote.votes + 1 } : anecdote
-                ),
+                ).toSorted((a, b) => a.votes > b.votes ? -1 : a.votes < b.votes ? 1 : 0),
             })
         ),
         add: anecdote => set(
