@@ -38,6 +38,25 @@ const useAnecdoteStore = create((set, get) => ({
     },
 }))
 
+const useNotificationStore = create((set, get) => ({
+    content: '',
+    hidden: true,
+    actions: {
+        flash: (content) => {
+            set((state) => ({
+                content: content,
+                hidden: !state.hidden
+            }))
+            setTimeout(() => {
+                set((state) => ({
+                    content: '',
+                    hidden: !state.hidden
+                }))
+            }, 5000)
+        }
+    }
+}))
+
 export const useAnecdotes = () => {
     const anecdotes = useAnecdoteStore((state) => state.anecdotes)
         .toSorted((a, b) => a.votes > b.votes ? -1 : a.votes < b.votes ? 1 : 0)
@@ -47,5 +66,8 @@ export const useAnecdotes = () => {
 
     return anecdotes.filter(anecdote => anecdote.content.includes(filter))
 }
-
 export const useAnecdotesActions = () => useAnecdoteStore((state) => state.actions)
+
+export const useNotificationContent = () => useNotificationStore(state => state.content)
+export const useNotificationIsVisible = () => useNotificationStore(state => !state.hidden)
+export const useNotificationActions = () => useNotificationStore(state => state.actions)

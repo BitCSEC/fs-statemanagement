@@ -1,11 +1,14 @@
-import { useAnecdotesActions } from './store'
+import { useAnecdotesActions, useNotificationActions } from './store'
 
 const AnecdoteForm = () => {
     const { add } = useAnecdotesActions()
+    
+    const { flash } = useNotificationActions()
 
     const addAnecdote = (e) => {
         e.preventDefault()
         add(e.target.anecdote.value)
+        flash(`You added '${e.target.anecdote.value}'`)
         e.target.reset()
     }
 

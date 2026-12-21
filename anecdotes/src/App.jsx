@@ -3,6 +3,7 @@ import AnecdoteForm from './AnecdoteForm'
 import AnecdoteList from './AnecdoteList'
 import Filter from './Filter'
 import { useAnecdotesActions } from './store'
+import Notification from './components/Notification'
 
 const App = () => {
     const { initialize } = useAnecdotesActions()
@@ -13,8 +14,9 @@ const App = () => {
 
     return (
         <div>
-            <Filter />
             <h2>Anecdotes</h2>
+            <Notification />
+            <Filter />
             <AnecdoteList />
             <AnecdoteForm />
         </div>
