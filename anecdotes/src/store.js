@@ -5,13 +5,6 @@ const useAnecdoteStore = create((set, get) => ({
     anecdotes: [],
     filter: '',
     actions: {
-        // voteAnecdote: id => set(
-        //     state => ({
-        //         anecdotes: state.anecdotes.map(anecdote =>
-        //             anecdote.id === id ? { ...anecdote, votes: anecdote.votes + 1 } : anecdote
-        //         ).toSorted((a, b) => a.votes > b.votes ? -1 : a.votes < b.votes ? 1 : 0),
-        //     })
-        // ),
         voteAnecdote: async (id) => {
             const anecdote = get().anecdotes.find(a => a.id === id)
             const updated = await anecdoteService.update(
