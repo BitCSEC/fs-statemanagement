@@ -9,7 +9,7 @@ const AnecdoteList = () => {
 
     const vote = ({ id, content }) => {
         voteAnecdote(id)
-        flash(`You voted '${content}'`)
+        flash(`you voted '${content}'`)
     }
 
     return (
