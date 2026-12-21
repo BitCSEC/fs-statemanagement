@@ -3,7 +3,7 @@ import { useAnecdotes, useAnecdotesActions, useNotificationActions } from './sto
 const AnecdoteList = () => {
     const anecdotes = useAnecdotes()
 
-    const { voteAnecdote } = useAnecdotesActions()
+    const { voteAnecdote, remove } = useAnecdotesActions()
 
     const { flash } = useNotificationActions()
 
@@ -20,6 +20,7 @@ const AnecdoteList = () => {
                     <div>
                         has {anecdote.votes}
                         <button onClick={() => vote(anecdote)}>vote</button>
+                        {anecdote.votes === 0 && <button onClick={() => remove(anecdote.id)}>delete</button>}
                     </div>
                 </div>
             ))}

@@ -11,11 +11,6 @@ const Notification = () => {
         marginBottom: 10,
     }
 
-    console.log('Rendering Notification', {
-        content,
-        visible: isVisible
-    })
-
     return (
         <div style={{ ...style, display: isVisible ? 'block' : 'none' }} data-testid="notification">
             {content}
