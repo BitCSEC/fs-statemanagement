@@ -70,3 +70,5 @@ export const useAnecdotesActions = () => useAnecdoteStore((state) => state.actio
 export const useNotificationContent = () => useNotificationStore(state => state.content)
 export const useNotificationIsVisible = () => useNotificationStore(state => !state.hidden)
 export const useNotificationActions = () => useNotificationStore(state => state.actions)
+
+export default useAnecdoteStore
