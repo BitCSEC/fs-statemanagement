@@ -11,7 +11,7 @@ vi.mock('./services/anecdotes', () => ({
 }))
 
 import anecdoteService from './services/anecdotes'
-import useAnecdoteStore, { useAnecdotesActions } from './store'
+import useAnecdoteStore, { useAnecdotesActions, useAnecdotes } from './store'
 
 const mockAnecdotes = [
     {
@@ -46,9 +46,9 @@ const mockAnecdotes = [
     }
 ]
 
-// const mockSortedAnecdotes = mockAnecdotes.toSorted(
-//     (a, b) => a.votes < b.votes ? 1 : a.votes > b.votes ? -1 : 0
-// )
+const mockSortedAnecdotes = mockAnecdotes.toSorted(
+    (a, b) => a.votes < b.votes ? 1 : a.votes > b.votes ? -1 : 0
+)
 
 beforeEach(() => {
     useAnecdoteStore.setState({ anecdotes: [], filter: '' })
@@ -69,19 +69,17 @@ describe('useAnecdoteStoreActions', () => {
     })
 })
 
+describe('useAnecdotes', () => {
+    it('returns anecdotes sorted by votes', async () => {
+        anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
 
+        const { result } = renderHook(() => useAnecdotesActions())
 
-// describe('useAnecdotes', () => {
-//     it('returns anecdotes sorted by votes', async () => {
-//         anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
-//
-//         const { result } = renderHook(() => useAnecdotesActions())
-//
-//         await act(async () => {
-//             await result.current.initialize()
-//         })
-//
-//         const { result: anecdotesResult } = renderHook(() => useAnecdotes())
-//         expect(anecdotesResult.current).toEqual(mockSortedAnecdotes)
-//     })
-// })
+        await act(async () => {
+            await result.current.initialize()
+        })
+
+        const { result: anecdotesResult } = renderHook(() => useAnecdotes())
+        expect(anecdotesResult.current).toEqual(mockSortedAnecdotes)
+    })
+})
