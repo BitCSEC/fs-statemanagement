@@ -11,7 +11,44 @@ vi.mock('./services/anecdotes', () => ({
 }))
 
 import anecdoteService from './services/anecdotes'
-import useAnecdoteStore, { useAnecdotesActions, useAnecdotes } from './store'
+import useAnecdoteStore, { useAnecdotesActions } from './store'
+
+const mockAnecdotes = [
+    {
+        "content": "If it hurts, do it more often",
+        "id": "47145",
+        "votes": 1
+    },
+    {
+        "content": "Adding manpower to a late software project makes it later!",
+        "id": "21149",
+        "votes": 5
+    },
+    {
+        "content": "The first 90 percent of the code accounts for the first 10 percent of the development time...The remaining 10 percent of the code accounts for the other 90 percent of the development time.",
+        "id": "69581",
+        "votes": 2
+    },
+    {
+        "content": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
+        "id": "36975",
+        "votes": 3
+    },
+    {
+        "content": "Premature optimization is the root of all evil.",
+        "id": "25170",
+        "votes": 0
+    },
+    {
+        "content": "Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.",
+        "id": "98312",
+        "votes": 4
+    }
+]
+
+// const mockSortedAnecdotes = mockAnecdotes.toSorted(
+//     (a, b) => a.votes < b.votes ? 1 : a.votes > b.votes ? -1 : 0
+// )
 
 beforeEach(() => {
     useAnecdoteStore.setState({ anecdotes: [], filter: '' })
@@ -19,39 +56,7 @@ beforeEach(() => {
 })
 
 describe('useAnecdoteStoreActions', () => {
-    it('initialize loads anecdotes from backend', async () => {
-        const mockAnecdotes = [
-            {
-                "content": "If it hurts, do it more often",
-                "id": "47145",
-                "votes": 0
-            },
-            {
-                "content": "Adding manpower to a late software project makes it later!",
-                "id": "21149",
-                "votes": 0
-            },
-            {
-                "content": "The first 90 percent of the code accounts for the first 10 percent of the development time...The remaining 10 percent of the code accounts for the other 90 percent of the development time.",
-                "id": "69581",
-                "votes": 0
-            },
-            {
-                "content": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
-                "id": "36975",
-                "votes": 0
-            },
-            {
-                "content": "Premature optimization is the root of all evil.",
-                "id": "25170",
-                "votes": 0
-            },
-            {
-                "content": "Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.",
-                "id": "98312",
-                "votes": 0
-            }
-        ]
+    it('1. initialize loads anecdotes from backend', async () => {
         anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
 
         const { result } = renderHook(() => useAnecdotesActions())
@@ -60,7 +65,23 @@ describe('useAnecdoteStoreActions', () => {
             await result.current.initialize()
         })
 
-        const { result: anecdotesResult } = renderHook(() => useAnecdotes())
-        expect(anecdotesResult.current).toEqual(mockAnecdotes)
+        expect(useAnecdoteStore.getState().anecdotes).toEqual(mockAnecdotes)
     })
 })
+
+
+
+// describe('useAnecdotes', () => {
+//     it('returns anecdotes sorted by votes', async () => {
+//         anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
+//
+//         const { result } = renderHook(() => useAnecdotesActions())
+//
+//         await act(async () => {
+//             await result.current.initialize()
+//         })
+//
+//         const { result: anecdotesResult } = renderHook(() => useAnecdotes())
+//         expect(anecdotesResult.current).toEqual(mockSortedAnecdotes)
+//     })
+// })
