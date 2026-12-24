@@ -5,7 +5,7 @@ vi.mock('./services/anecdotes', () => ({
     default: {
         getAll: vi.fn(),
         createNew: vi.fn(),
-        update: vi.fn(),
+        update: vi.fn((_, b) => b),
         remove: vi.fn()
     }
 }))
@@ -50,13 +50,19 @@ const mockSortedAnecdotes = mockAnecdotes.toSorted(
     (a, b) => a.votes < b.votes ? 1 : a.votes > b.votes ? -1 : 0
 )
 
+const filter = 'it'
+
+const mockFilteredAnecdotes = mockSortedAnecdotes.filter(
+    anecdote => anecdote.content.includes(filter)
+)
+
 beforeEach(() => {
     useAnecdoteStore.setState({ anecdotes: [], filter: '' })
     vi.clearAllMocks()
 })
 
 describe('useAnecdoteStoreActions', () => {
-    it('1. initialize loads anecdotes from backend', async () => {
+    it('initialize loads anecdotes from backend', async () => {
         anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
 
         const { result } = renderHook(() => useAnecdotesActions())
@@ -67,10 +73,25 @@ describe('useAnecdoteStoreActions', () => {
 
         expect(useAnecdoteStore.getState().anecdotes).toEqual(mockAnecdotes)
     })
+
+    it('voteAnecdote increases in one the number of votes for an anecdote', async () => {
+        anecdoteService.getAll.mockResolvedValue(mockAnecdotes.slice(0, 1))
+        const beforeVote = mockAnecdotes[0].votes
+
+        const { result } = renderHook(() => useAnecdotesActions())
+
+        await act(async () => {
+            await result.current.initialize()
+            await result.current.voteAnecdote(mockAnecdotes[0].id)
+        })
+
+        const afterVote = useAnecdoteStore.getState().anecdotes[0].votes
+        expect(afterVote).toEqual(beforeVote + 1)
+    })
 })
 
 describe('useAnecdotes', () => {
-    it('returns anecdotes sorted by votes', async () => {
+    beforeEach(async () => {
         anecdoteService.getAll.mockResolvedValue(mockAnecdotes)
 
         const { result } = renderHook(() => useAnecdotesActions())
@@ -78,8 +99,21 @@ describe('useAnecdotes', () => {
         await act(async () => {
             await result.current.initialize()
         })
+    })
 
+    it('returns anecdotes sorted by votes', async () => {
         const { result: anecdotesResult } = renderHook(() => useAnecdotes())
         expect(anecdotesResult.current).toEqual(mockSortedAnecdotes)
+    })
+
+    describe('filtering', () => {
+        it('returns only the anecdotes that match the filter', async () => {
+            const { result } = renderHook(() => useAnecdotesActions())
+
+            result.current.setFilter(filter)
+
+            const { result: filterResult } = renderHook(() => useAnecdotes())
+            expect(filterResult.current).toEqual(mockFilteredAnecdotes)
+        })
     })
 })
