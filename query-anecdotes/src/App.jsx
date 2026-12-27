@@ -1,39 +1,22 @@
 import AnecdoteForm from './components/AnecdoteForm'
 import Notification from './components/Notification'
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-
-import { getAnecdotes, updateAnecdote } from './requests'
+import { useAnecdotes } from './hooks/useAnecdotes'
 
 const App = () => {
-    const queryClient = useQueryClient()
+    const { anecdotes, isPending, error, updateAnecdote } = useAnecdotes()
 
-    const updateAnecdoteMutation = useMutation({
-        mutationFn: updateAnecdote,
-        onSuccess: () => {
-            queryClient.invalidateQueries(['anecdotes'])
-        }
-    })
-
-    const results = useQuery({
-        queryKey: ['anecdotes'],
-        queryFn: getAnecdotes,
-        retry: false
-    })
-
-    if (results.isPending) {
-        return 'Loading anecdotes...'
+    if (isPending) {
+        return <div>'Loading anecdotes...'</div>
     }
 
-    if (results.error) {
-        return 'anecdote service not available due to problems in server'
+    if (error) {
+        return <div>'anecdote service not available due to problems in server'</div>
     }
 
     const handleVote = (anecdote) => {
-        updateAnecdoteMutation.mutate({ ...anecdote, votes: anecdote.votes + 1 })
+        updateAnecdote(anecdote)
     }
-
-    const anecdotes = results.data
 
     return (
         <div>
